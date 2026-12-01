@@ -128,3 +128,52 @@ def test_manifest_reader_rejects_cross_split_group_leakage(tmp_path):
         writer.writerows(rows)
     with pytest.raises(ValueError, match="leakage"):
         read_manifest(manifest, raw)
+
+
+def test_grape_service_applies_only_checkpoint_bound_optional_artifacts(monkeypatch, tmp_path):
+    from v3.grapes import service as grape_module
+
+    monkeypatch.setattr(grape_module.models, "efficientnet_b0",
+                        lambda weights=None: TinyConvolutionalGrapeNet())
+    monkeypatch.setattr(grape_module.torch.cuda, "is_available", lambda: False)
+    ckpt = tmp_path / "grapes.pth"
+    net = TinyConvolutionalGrapeNet()
+    torch.save({
+        "classes": list(EXPECTED_CLASSES),
+        "model_name": "efficientnet_b0_grapes",
+        "model_state_dict": net.state_dict(),
+        "mean": [.485, .456, .406],
+        "std": [.229, .224, .225],
+    }, ckpt)
+    digest = sha256_file(ckpt)
+    kb = tmp_path / "grapes.json"
+    kb.write_text(json.dumps({
+        name: {"crop": "Grapes", "disease": name} for name in EXPECTED_CLASSES
+    }), encoding="utf-8")
+    (tmp_path / "grapes_calibration.json").write_text(json.dumps({
+        "schema_version": 1, "artifact_type": "grapes_temperature_v1",
+        "checkpoint_sha256": digest, "classes": list(EXPECTED_CLASSES),
+        "provisional": True, "temperature": 1.5
+    }), encoding="utf-8")
+    (tmp_path / "grapes_ood_advisory.json").write_text(json.dumps({
+        "schema_version": 1, "artifact_type": "grapes_similarity_advisory_v1",
+        "checkpoint_sha256": digest, "classes": list(EXPECTED_CLASSES),
+        "provisional": True,
+        "fit": {
+            "automatic_rejection_enabled": False,
+            "similarity_threshold": .9,
+            "centroids": np.eye(8, dtype=float)[:4].tolist()
+        }
+    }), encoding="utf-8")
+    grape = grape_module.GrapesPredictionService(
+        checkpoint_path=ckpt, knowledge_base_path=kb
+    )
+    response = grape.predict(Image.new("RGB", (256, 256), "green"))
+    assert response["experimental"] is True
+    assert response["calibrated"] is True
+    assert response["temperature"] == 1.5
+    assert response["calibration"] == "internal_validation_temperature_scaling"
+    assert response["ood"]["validated_unknown_detection"] is False
+    assert response["ood"]["status"] in {"low_similarity_advisory", "within_internal_range"}
+    assert sum(v["confidence"] for v in response["prediction"]["top_k"]) == pytest.approx(1.0)
+    assert response["gradcam_available"] is True
