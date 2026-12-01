@@ -57,7 +57,7 @@ def test_grape_service_loads_once_and_predicts(monkeypatch, tmp_path):
     assert result["experimental"] is True
     assert result["calibration"] == "none"
     assert result["ood"] is None
-    assert result["gradcam_available"] is False
+    assert result["gradcam_available"] is True
     assert len(result["prediction"]["top_k"]) == 4
     assert sum(item["confidence"] for item in result["prediction"]["top_k"]) == pytest.approx(1.0)
 
