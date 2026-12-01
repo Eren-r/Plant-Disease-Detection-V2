@@ -72,8 +72,8 @@ selected_crop = st.selectbox(
 if selected_crop == "Grapes":
     st.warning(
         "Grapes is an experimental four-class model trained on a provisional dataset. "
-        "Select it only for confirmed grape leaves. Scores are not calibrated; "
-        "Grapes Grad-CAM and out-of-distribution detection are not available yet."
+        "Select it only for confirmed grape leaves. Optional validation-based "
+        "calibration and similarity advisory are NOT proof of field accuracy or crop identity."
     )
 
 uploaded_file = st.file_uploader(
@@ -211,7 +211,23 @@ if uploaded_file is not None:
 
         ood = result.get("ood")
 
-        if ood is not None:
+        if ood is not None and result.get("experimental"):
+            st.subheader("🍇 Grapes Similarity Advisory")
+            st.metric("Nearest training-class similarity", f"{ood['similarity']:.4f}")
+            st.caption(f"Internal validation reference threshold: {ood['threshold']:.4f}")
+            if ood["is_ood"]:
+                st.warning(
+                    "Low similarity to the four Grapes training classes. "
+                    "Treat this prediction as highly uncertain and request expert review."
+                )
+            else:
+                st.info(
+                    "Similarity falls within the internal validation range. "
+                    "This does NOT establish that the leaf is Grapes or correctly diagnosed."
+                )
+            st.caption(ood["warning"])
+
+        elif ood is not None:
 
             st.subheader(
                 "🛡️ Input Novelty Check"
@@ -345,7 +361,8 @@ if uploaded_file is not None:
         with metric3:
 
             st.metric(
-                "Model score (uncalibrated)" if result.get("experimental") else "Confidence",
+                ("Score (validation-calibrated)" if result.get("calibrated") else
+                 "Model score (uncalibrated)") if result.get("experimental") else "Confidence",
                 f"{prediction['confidence']:.2%}",
             )
 
@@ -404,11 +421,38 @@ if uploaded_file is not None:
         st.divider()
 
         if selected_crop == "Grapes":
-            st.subheader("Model Explanation")
-            st.info(
-                "Grapes Grad-CAM is not available yet. The V2 explanation "
-                "endpoint uses the Potato/Tomato model and cannot be used for Grapes."
+            st.subheader("🔬 Grapes Grad-CAM (Experimental)")
+            st.caption(
+                "The explanation shows the 224×224 center crop actually seen by "
+                "the Grapes model. Highlighted regions are not proof of disease."
             )
+            if st.button("🧠 Generate Grapes Grad-CAM", use_container_width=True):
+                with st.spinner("Generating grape-model explanation..."):
+                    try:
+                        response = requests.post(
+                            f"{API_URL}/explain-crop",
+                            data={"crop": "Grapes"},
+                            files={"file": (
+                                uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type
+                            )},
+                            timeout=120,
+                        )
+                        if response.status_code == 200:
+                            st.session_state.gradcam_image = response.content
+                        else:
+                            st.error(f"Grapes explanation failed (HTTP {response.status_code}).")
+                            try:
+                                st.json(response.json())
+                            except ValueError:
+                                st.write(response.text)
+                    except requests.RequestException as exc:
+                        st.error(f"Could not reach the Grapes API: {exc}")
+            if st.session_state.gradcam_image is not None:
+                st.image(
+                    st.session_state.gradcam_image,
+                    caption="Grapes Grad-CAM — model center crop; exploratory attention overlay",
+                    use_container_width=True,
+                )
             st.divider()
         else:
             st.subheader(
@@ -548,13 +592,19 @@ if uploaded_file is not None:
 
         if result.get("experimental"):
             st.warning(
-                "Experimental Grapes result. Model scores are uncalibrated, "
-                "and field-level validation, unknown-input handling, "
-                "and agricultural expert review are still pending."
+                "Experimental Grapes screening only. Farm-level field validation, "
+                "robust unknown-image detection, and agronomist review are pending."
             )
             if disease.get("review_status"):
                 st.caption(f"Disease information review: {disease['review_status']}")
-            st.caption(f"Model: {result['model']} | Calibration: none")
+            st.caption(f"Model: {result['model']} | Calibration: {result.get('calibration', 'none')}")
+            if result.get("calibrated"):
+                st.caption(
+                    f"Internal validation-set temperature: {result['temperature']:.4f}. "
+                    "Calibration is NOT field-validated."
+                )
+            else:
+                st.caption("Scores are uncalibrated until a matching local calibration artifact is fitted.")
         else:
             st.caption(
                 f"Model: {result['model']} | "
