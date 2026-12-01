@@ -1,6 +1,6 @@
 # Phase 1 — Grapes: V3 Crop Expansion
 
-**Status:** Starter code prepared. **No grape model has been trained yet.** The real GVLiD dataset must be downloaded, audited, and supplied to the scripts on the development machine.
+**Current status (December 2026):** The user-trained provisional Grapes four-class checkpoint is running in the unified Potato/Tomato/Grapes dashboard and Docker; training artifacts remain local. Experimental Grapes Grad-CAM and optional checkpoint-bound validation-fit calibration and similarity advisory are available on this feature branch. **See [GRAPES_V3_RELIABILITY.md](GRAPES_V3_RELIABILITY.md) for current commands.** The historical standalone setup instructions below predate the working local pipeline; they are reference material, not a claim that the model is untrained. Independent vineyard validation and expert review remain pending.
 
 ## Scope
 
