@@ -272,6 +272,40 @@ async def predict_crop(
     }
 
 
+@app.post("/explain-crop")
+async def explain_crop(
+    file: UploadFile = File(...),
+    crop: str = Form(...),
+):
+    """Experimental Grad-CAM from the *separate* four-class Grapes model.
+
+    Kept distinct from /explain, which remains Potato/Tomato V2 only.
+    Returns the center crop fed to the grape model (224x224), not an
+    artificially stretched heatmap over areas the model never observed.
+    """
+    if crop != "Grapes":
+        raise HTTPException(
+            status_code=422,
+            detail="This experimental endpoint supports Grapes only. Use /explain for V2.",
+        )
+    image = await read_image_upload(file)
+    try:
+        overlay_bytes, info = get_grape_service().explain(image)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except (ValueError, KeyError, RuntimeError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Grapes Grad-CAM unavailable: {type(exc).__name__}",
+        ) from exc
+    response = Response(content=overlay_bytes, media_type="image/png")
+    response.headers["X-Predicted-Class"] = info["predicted_class"]
+    response.headers["X-Model-Score"] = str(info["uncalibrated_score"])
+    response.headers["X-Visualized-View"] = info["visualized_view"]
+    response.headers["X-Explanation-Status"] = "experimental"
+    return response
+
+
 @app.post("/explain")
 async def explain(
     file: UploadFile = File(...)
