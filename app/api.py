@@ -34,6 +34,8 @@ from src.inference.image_quality import (
 from src.inference.ood_guard import OODGuard
 
 from v3.grapes.service import get_grape_service, grape_checkpoint_path
+from v3.expansion.specs import SPECS
+from v3.expansion.service import activation_present, get_expansion_service
 
 
 app = FastAPI(
@@ -206,9 +208,12 @@ async def predict(
 
 @app.get("/supported-crops")
 def supported_crops():
-    """List explicit crop choices without loading the Grapes model."""
+    """List available experimental crop/organ selections without loading weights."""
+    available = [name for name, spec in SPECS.items() if activation_present(spec)]
     return {
-        "crops": ["Potato", "Tomato", "Grapes"],
+        "crops": ["Potato", "Tomato", "Grapes", *available],
+        "expansion": {name: {"organ": spec.organ, "activation_files_present": name in available,
+                             "experimental": True} for name, spec in SPECS.items()},
         "grapes_checkpoint_available": grape_checkpoint_path().is_file(),
         "grapes_experimental": True,
     }
@@ -220,11 +225,8 @@ async def predict_crop(
     crop: str = Form(...),
 ):
     """Explicit crop routing while retaining the original V2 /predict contract."""
-    if crop not in {"Potato", "Tomato", "Grapes"}:
-        raise HTTPException(
-            status_code=422,
-            detail="Unsupported crop. Choose Potato, Tomato, or Grapes.",
-        )
+    if crop not in supported_crops()["crops"]:
+        raise HTTPException(status_code=422, detail="Unsupported or not yet activated crop/organ.")
 
     image = await read_image_upload(file)
     quality = quality_analyzer.analyze(image)
@@ -239,6 +241,12 @@ async def predict_crop(
                 status_code=503,
                 detail=f"Grapes model could not be loaded or used: {type(exc).__name__}",
             ) from exc
+        result["image_quality"] = quality.to_dict()
+    elif crop in SPECS:
+        try:
+            result = get_expansion_service(crop).predict(image, top_k=5)
+        except (OSError, KeyError, ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=503, detail=f"Experimental model unavailable: {type(exc).__name__}") from exc
         result["image_quality"] = quality.to_dict()
     else:
         # Original calibrated six-class Potato/Tomato prediction, including V2 OOD.
@@ -283,20 +291,18 @@ async def explain_crop(
     Returns the center crop fed to the grape model (224x224), not an
     artificially stretched heatmap over areas the model never observed.
     """
-    if crop != "Grapes":
-        raise HTTPException(
-            status_code=422,
-            detail="This experimental endpoint supports Grapes only. Use /explain for V2.",
-        )
+    if crop != "Grapes" and (crop not in SPECS or not activation_present(SPECS[crop])):
+        raise HTTPException(status_code=422, detail="Use an activated experimental crop, or /explain for V2.")
     image = await read_image_upload(file)
     try:
-        overlay_bytes, info = get_grape_service().explain(image)
+        model_service = get_grape_service() if crop == "Grapes" else get_expansion_service(crop)
+        overlay_bytes, info = model_service.explain(image)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except (ValueError, KeyError, RuntimeError) as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"Grapes Grad-CAM unavailable: {type(exc).__name__}",
+            detail=f"Experimental Grad-CAM unavailable: {type(exc).__name__}",
         ) from exc
     response = Response(content=overlay_bytes, media_type="image/png")
     response.headers["X-Predicted-Class"] = info["predicted_class"]
