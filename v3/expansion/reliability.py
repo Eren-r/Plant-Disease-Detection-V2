@@ -105,6 +105,7 @@ def fit(args):
         raise FileExistsError("Use a fresh report folder")
     write_json(paths["calibration"], cal_art)
     write_json(paths["ood"], ood_art)
+    metrics["artifact_hashes"] = {key: sha256_file(paths[key]) for key in ("calibration", "ood")}
     write_json(out / "frozen_test_reliability.json", metrics)
     print(json.dumps(metrics, indent=2))
 
@@ -209,7 +210,9 @@ def activate(args):
     if (report.get("checkpoint_sha256") != sha256_file(spec.checkpoint)
             or report.get("manifest_sha256") != svc.manifest_sha256
             or report.get("organ") != spec.organ or report.get("crop") != spec.name
-            or report.get("test_images", 0) <= 0):
+            or report.get("test_images", 0) <= 0
+            or any(report.get("artifact_hashes", {}).get(key) != sha256_file(paths[key])
+                   for key in ("calibration", "ood"))):
         raise ValueError("Frozen test report does not match model")
     if not args.reviewed_experimental:
         raise ValueError("Review test metrics, failures and limitations first, then explicitly acknowledge experimental deployment")
