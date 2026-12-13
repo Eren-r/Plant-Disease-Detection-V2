@@ -91,3 +91,9 @@ models/grapes/
 models/mango/
 reports/mango/
 reports/grapes/
+
+# Local experimental crop models and evidence
+models/papaya/
+models/pomegranate/
+reports/papaya/
+reports/pomegranate/
