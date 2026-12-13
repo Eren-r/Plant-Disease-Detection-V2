@@ -63,11 +63,19 @@ with st.sidebar:
     )
 
 
+# API advertises experimental crops only once activation files are present.
+try:
+    crop_info = requests.get(f"{API_URL}/supported-crops", timeout=5)
+    crop_info.raise_for_status()
+    crop_options = tuple(crop_info.json()["crops"])
+except (requests.RequestException, KeyError, ValueError, TypeError):
+    crop_options = ("Potato", "Tomato", "Grapes")
+
 selected_crop = st.selectbox(
     "Select the crop to analyze",
-    options=("Potato", "Tomato", "Grapes"),
+    options=crop_options,
     index=0,
-    help="Potato/Tomato use your calibrated V2 model; Grapes uses the separate V3 experimental model.",
+    help="Potato/Tomato use V2. Other activated crops use separate experimental models.",
 )
 if selected_crop == "Grapes":
     st.warning(
@@ -76,8 +84,12 @@ if selected_crop == "Grapes":
         "calibration and similarity advisory are NOT proof of field accuracy or crop identity."
     )
 
+if selected_crop not in ("Potato", "Tomato", "Grapes"):
+    organ = "fruit" if selected_crop == "Pomegranate (fruit)" else "leaf"
+    st.warning(f"Experimental {selected_crop} screening. Upload only a confirmed {organ}; crop/organ identity is not automatically verified. Field validation is pending.")
+
 uploaded_file = st.file_uploader(
-    "Upload a plant leaf image",
+    "Upload a pomegranate fruit image" if selected_crop == "Pomegranate (fruit)" else "Upload a plant leaf image",
     type=[
         "jpg",
         "jpeg",
@@ -123,7 +135,7 @@ if uploaded_file is not None:
         )
 
         analyze = st.button(
-            "🔍 Analyze Leaf",
+            "🔍 Analyze Image",
             type="primary",
             use_container_width=True,
         )
@@ -212,18 +224,18 @@ if uploaded_file is not None:
         ood = result.get("ood")
 
         if ood is not None and result.get("experimental"):
-            st.subheader("🍇 Grapes Similarity Advisory")
+            st.subheader(f"{selected_crop} Similarity Advisory")
             st.metric("Nearest training-class similarity", f"{ood['similarity']:.4f}")
             st.caption(f"Internal validation reference threshold: {ood['threshold']:.4f}")
             if ood["is_ood"]:
                 st.warning(
-                    "Low similarity to the four Grapes training classes. "
+                    "Low similarity to the selected model’s training classes. "
                     "Treat this prediction as highly uncertain and request expert review."
                 )
             else:
                 st.info(
                     "Similarity falls within the internal validation range. "
-                    "This does NOT establish that the leaf is Grapes or correctly diagnosed."
+                    "This does NOT establish crop/organ identity or a correct diagnosis."
                 )
             st.caption(ood["warning"])
 
@@ -420,18 +432,18 @@ if uploaded_file is not None:
 
         st.divider()
 
-        if selected_crop == "Grapes":
-            st.subheader("🔬 Grapes Grad-CAM (Experimental)")
+        if selected_crop not in ("Potato", "Tomato"):
+            st.subheader(f"🔬 {selected_crop} Grad-CAM (Experimental)")
             st.caption(
                 "The explanation shows the 224×224 center crop actually seen by "
-                "the Grapes model. Highlighted regions are not proof of disease."
+                "the selected model. Highlighted regions are not proof of disease."
             )
-            if st.button("🧠 Generate Grapes Grad-CAM", use_container_width=True):
+            if st.button(f"🧠 Generate {selected_crop} Grad-CAM", use_container_width=True):
                 with st.spinner("Generating grape-model explanation..."):
                     try:
                         response = requests.post(
                             f"{API_URL}/explain-crop",
-                            data={"crop": "Grapes"},
+                            data={"crop": selected_crop},
                             files={"file": (
                                 uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type
                             )},
@@ -440,17 +452,17 @@ if uploaded_file is not None:
                         if response.status_code == 200:
                             st.session_state.gradcam_image = response.content
                         else:
-                            st.error(f"Grapes explanation failed (HTTP {response.status_code}).")
+                            st.error(f"Experimental explanation failed (HTTP {response.status_code}).")
                             try:
                                 st.json(response.json())
                             except ValueError:
                                 st.write(response.text)
                     except requests.RequestException as exc:
-                        st.error(f"Could not reach the Grapes API: {exc}")
+                        st.error(f"Could not reach the API: {exc}")
             if st.session_state.gradcam_image is not None:
                 st.image(
                     st.session_state.gradcam_image,
-                    caption="Grapes Grad-CAM — model center crop; exploratory attention overlay",
+                    caption=f"{selected_crop} Grad-CAM — model center crop; exploratory attention overlay",
                     use_container_width=True,
                 )
             st.divider()
@@ -592,7 +604,7 @@ if uploaded_file is not None:
 
         if result.get("experimental"):
             st.warning(
-                "Experimental Grapes screening only. Farm-level field validation, "
+                "Experimental crop screening only. Farm-level field validation, "
                 "robust unknown-image detection, and agronomist review are pending."
             )
             if disease.get("review_status"):
@@ -614,5 +626,5 @@ if uploaded_file is not None:
 else:
 
     st.info(
-        "Upload a clear plant leaf image to begin."
+        "Upload a clear image of the selected crop and organ to begin."
     )
