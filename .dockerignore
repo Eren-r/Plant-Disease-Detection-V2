@@ -43,3 +43,7 @@ models/grapes/
 tests/
 requirements-full.txt
 README*
+
+# Mango is an offline development pipeline, not a deployed crop yet.
+models/mango/
+reports/mango/
