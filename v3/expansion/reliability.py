@@ -17,7 +17,8 @@ import numpy as np
 import torch
 from sklearn.metrics import accuracy_score, classification_report, f1_score, confusion_matrix, roc_auc_score
 
-from v3.expansion.specs import BY_KEY
+from v3.expansion.specs import BY_KEY, CropSpec
+from v3.grapes.service import GrapesPredictionService, EXPECTED_CLASSES
 from v3.expansion.service import ExpansionService, artifact_paths
 from v3.expansion.train import ManifestImages
 from v3.grapes.fit_reliability import collect, write_json, UnknownImages
@@ -109,9 +110,15 @@ def fit(args):
 
 
 def external(args):
-    spec = BY_KEY[args.crop]
-    svc = ExpansionService(spec, require_activation=False)
-    if not svc.calibrated or svc.centroids is None:
+    if args.crop == "grapes":
+        spec = CropSpec("grapes", "Grapes", "leaf", EXPECTED_CLASSES, "GVLiD v5", "10.17632/wkymf8bhcg.5")
+        svc = GrapesPredictionService()
+        centroids, threshold = svc.ood_centroids, svc.ood_threshold
+    else:
+        spec = BY_KEY[args.crop]
+        svc = ExpansionService(spec, require_activation=False)
+        centroids, threshold = svc.centroids, svc.threshold
+    if not svc.calibrated or centroids is None:
         raise ValueError("Fit frozen reliability artifacts first")
     if args.batch_size < 1:
         raise ValueError("Invalid batch size")
@@ -141,11 +148,12 @@ def external(args):
             if kind == "known" and label is None:
                 raise ValueError(f"Unrecognized known class: {path}")
             with Image.open(path) as image:
-                result = svc.predict(image)
+                result = svc.predict(image, top_k=len(spec.classes))
+            true_probability = next((item['confidence'] for item in result['prediction']['top_k'] if item['class'] == label), None)
             results.append({"kind": kind, "category": rel.parts[0] if len(rel.parts)>1 else kind,
                             "relative_path": rel.as_posix(), "true_class": label or "",
                             "predicted_class": result["prediction"]["class"],
-                            "confidence": result["prediction"]["confidence"],
+                            "confidence": result["prediction"]["confidence"], "true_class_probability": true_probability,
                             "similarity": result["ood"]["similarity"],
                             "flagged": result["ood"]["is_ood"]})
     if not results:
@@ -159,7 +167,7 @@ def external(args):
         writer.writerows(results)
     known = [r for r in results if r["kind"] == "known"]
     unknown = [r for r in results if r["kind"] == "unknown"]
-    metrics = {"crop": spec.name, "organ": spec.organ, "threshold": svc.threshold,
+    metrics = {"crop": spec.name, "organ": spec.organ, "threshold": threshold,
                "known_images": len(known), "unknown_images": len(unknown),
                "warning": "Exploratory; exact dedup only. Provenance, near-duplicates and independent source groups must be verified."}
     if known:
@@ -167,7 +175,16 @@ def external(args):
         pred = [r["predicted_class"] for r in known]
         metrics.update(known_accuracy=float(accuracy_score(actual, pred)),
             known_macro_f1=float(f1_score(actual, pred, labels=list(spec.classes), average="macro", zero_division=0)),
-            known_support=dict(Counter(actual)), known_low_similarity_fraction=sum(r["flagged"] for r in known)/len(known))
+            known_support=dict(Counter(actual)), known_low_similarity_fraction=sum(r["flagged"] for r in known)/len(known),
+            known_confusion_matrix=confusion_matrix(actual, pred, labels=list(spec.classes)).tolist(),
+            known_classification_report=classification_report(actual, pred, labels=list(spec.classes), output_dict=True, zero_division=0),
+            known_nll=float(-np.log(np.maximum([r["true_class_probability"] for r in known],1e-15)).mean()))
+        confidences = np.asarray([r["confidence"] for r in known])
+        correct = np.asarray([a == p for a,p in zip(actual,pred)])
+        metrics["known_top_label_ece"] = sum(
+            float(mask.mean()) * abs(float(correct[mask].mean()) - float(confidences[mask].mean()))
+            for lo, hi in zip(np.linspace(0,1,16)[:-1], np.linspace(0,1,16)[1:])
+            for mask in [(confidences>lo)&(confidences<=hi)] if mask.any())
     if unknown:
         metrics["unknown_false_accept_fraction"] = sum(not r["flagged"] for r in unknown)/len(unknown)
         metrics["unknown_categories"] = {cat: {"images": len(group),
@@ -208,7 +225,7 @@ def activate(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--crop", choices=tuple(BY_KEY), required=True)
+    parser.add_argument("--crop", choices=(*BY_KEY, "grapes"), required=True)
     sub = parser.add_subparsers(dest="command", required=True)
     f = sub.add_parser("fit")
     f.add_argument("--raw-root", type=Path, required=True)
@@ -226,6 +243,8 @@ def main():
     a.add_argument("--test-report", type=Path, required=True)
     a.add_argument("--reviewed-experimental", action="store_true")
     args = parser.parse_args()
+    if args.crop == "grapes" and args.command != "external":
+        parser.error("Grapes baseline is frozen; use external only")
     {"fit": fit, "external": external, "activate": activate}[args.command](args)
 
 
