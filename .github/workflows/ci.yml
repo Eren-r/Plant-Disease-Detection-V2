@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/v3-mango
+      - feature/v3-all-crops
   pull_request:
     branches:
       - main
