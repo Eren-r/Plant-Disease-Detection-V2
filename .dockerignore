@@ -47,3 +47,9 @@ README*
 # Mango is an offline development pipeline, not a deployed crop yet.
 models/mango/
 reports/mango/
+
+# Local experimental crop models and evidence
+models/papaya/
+models/pomegranate/
+reports/papaya/
+reports/pomegranate/
