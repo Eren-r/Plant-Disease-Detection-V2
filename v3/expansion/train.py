@@ -107,15 +107,23 @@ def run(args):
     if not records or set(row["label"] for row in records) != set(classes):
         raise ValueError("Expected exactly the registered classes")
     group_splits = {}
+    sha_splits = {}
+    paths_seen = set()
     for row in records:
         if row["split"] not in {"train", "val", "test"}:
             raise ValueError("Unexpected split")
         image_path = (args.raw_root / row["relative_path"]).resolve()
         if not image_path.is_relative_to(args.raw_root.resolve()) or not image_path.is_file():
             raise FileNotFoundError(row["relative_path"])
-        from hashlib import sha256
-        if sha256(image_path.read_bytes()).hexdigest() != row["sha256"]:
+        if image_path in paths_seen:
+            raise ValueError("Repeated manifest image: " + row["relative_path"])
+        paths_seen.add(image_path)
+        digest = sha256_file(image_path)
+        if digest != row["sha256"]:
             raise ValueError("Image changed since audit: " + row["relative_path"])
+        assignment = (row["split"], row["label"])
+        if sha_splits.setdefault(digest, assignment) != assignment:
+            raise ValueError("Exact duplicate assigned conflicting splits or labels")
         g = row["group_id"]
         if not g:
             raise ValueError("Empty source group ID")
