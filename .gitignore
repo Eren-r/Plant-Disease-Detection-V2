@@ -86,3 +86,8 @@ v3/datasets/
 v3/artifacts/
 models/grapes/
 *.pth
+
+# Local V3 Mango weights, datasets and evaluation artifacts
+models/mango/
+reports/mango/
+reports/grapes/
