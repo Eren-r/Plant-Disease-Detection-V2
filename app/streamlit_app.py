@@ -1,3 +1,5 @@
+import hashlib
+
 import requests
 import streamlit as st
 
@@ -50,7 +52,7 @@ with st.sidebar:
     )
 
     st.write(
-        "Inference: **GPU accelerated**"
+        "Inference: **CPU or CUDA, depending on backend environment**"
     )
 
     st.divider()
@@ -60,6 +62,19 @@ with st.sidebar:
         "and should not replace professional agricultural diagnosis."
     )
 
+
+selected_crop = st.selectbox(
+    "Select the crop to analyze",
+    options=("Potato", "Tomato", "Grapes"),
+    index=0,
+    help="Potato/Tomato use your calibrated V2 model; Grapes uses the separate V3 experimental model.",
+)
+if selected_crop == "Grapes":
+    st.warning(
+        "Grapes is an experimental four-class model trained on a provisional dataset. "
+        "Select it only for confirmed grape leaves. Optional validation-based "
+        "calibration and similarity advisory are NOT proof of field accuracy or crop identity."
+    )
 
 uploaded_file = st.file_uploader(
     "Upload a plant leaf image",
@@ -72,6 +87,17 @@ uploaded_file = st.file_uploader(
     ],
 )
 
+
+# Never display a prior crop/file result after the user switches selection.
+_selection_key = (
+    selected_crop,
+    uploaded_file.name if uploaded_file is not None else None,
+    hashlib.sha256(uploaded_file.getvalue()).hexdigest() if uploaded_file is not None else None,
+)
+if st.session_state.get("_selection_key") != _selection_key:
+    st.session_state["_selection_key"] = _selection_key
+    st.session_state.analysis_result = None
+    st.session_state.gradcam_image = None
 
 if uploaded_file is not None:
 
@@ -119,9 +145,10 @@ if uploaded_file is not None:
                     }
 
                     response = requests.post(
-                        f"{API_URL}/predict",
+                        f"{API_URL}/predict-crop",
                         files=files,
-                        timeout=60,
+                        data={"crop": selected_crop},
+                        timeout=120,
                     )
 
                 except requests.RequestException as exc:
@@ -184,7 +211,23 @@ if uploaded_file is not None:
 
         ood = result.get("ood")
 
-        if ood is not None:
+        if ood is not None and result.get("experimental"):
+            st.subheader("🍇 Grapes Similarity Advisory")
+            st.metric("Nearest training-class similarity", f"{ood['similarity']:.4f}")
+            st.caption(f"Internal validation reference threshold: {ood['threshold']:.4f}")
+            if ood["is_ood"]:
+                st.warning(
+                    "Low similarity to the four Grapes training classes. "
+                    "Treat this prediction as highly uncertain and request expert review."
+                )
+            else:
+                st.info(
+                    "Similarity falls within the internal validation range. "
+                    "This does NOT establish that the leaf is Grapes or correctly diagnosed."
+                )
+            st.caption(ood["warning"])
+
+        elif ood is not None:
 
             st.subheader(
                 "🛡️ Input Novelty Check"
@@ -318,7 +361,8 @@ if uploaded_file is not None:
         with metric3:
 
             st.metric(
-                "Confidence",
+                ("Score (validation-calibrated)" if result.get("calibrated") else
+                 "Model score (uncalibrated)") if result.get("experimental") else "Confidence",
                 f"{prediction['confidence']:.2%}",
             )
 
@@ -376,91 +420,126 @@ if uploaded_file is not None:
 
         st.divider()
 
-        st.subheader(
-            "🔬 Model Explanation"
-        )
-
-        st.write(
-            "Grad-CAM highlights image regions "
-            "that contributed to the model's prediction."
-        )
-
-        explain = st.button(
-            "🧠 Generate Grad-CAM",
-            use_container_width=True,
-        )
-
-        if explain:
-
-            with st.spinner(
-                "Generating explanation..."
-            ):
-
-                try:
-
-                    files = {
-                        "file": (
-                            uploaded_file.name,
-                            uploaded_file.getvalue(),
-                            uploaded_file.type,
+        if selected_crop == "Grapes":
+            st.subheader("🔬 Grapes Grad-CAM (Experimental)")
+            st.caption(
+                "The explanation shows the 224×224 center crop actually seen by "
+                "the Grapes model. Highlighted regions are not proof of disease."
+            )
+            if st.button("🧠 Generate Grapes Grad-CAM", use_container_width=True):
+                with st.spinner("Generating grape-model explanation..."):
+                    try:
+                        response = requests.post(
+                            f"{API_URL}/explain-crop",
+                            data={"crop": "Grapes"},
+                            files={"file": (
+                                uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type
+                            )},
+                            timeout=120,
                         )
-                    }
+                        if response.status_code == 200:
+                            st.session_state.gradcam_image = response.content
+                        else:
+                            st.error(f"Grapes explanation failed (HTTP {response.status_code}).")
+                            try:
+                                st.json(response.json())
+                            except ValueError:
+                                st.write(response.text)
+                    except requests.RequestException as exc:
+                        st.error(f"Could not reach the Grapes API: {exc}")
+            if st.session_state.gradcam_image is not None:
+                st.image(
+                    st.session_state.gradcam_image,
+                    caption="Grapes Grad-CAM — model center crop; exploratory attention overlay",
+                    use_container_width=True,
+                )
+            st.divider()
+        else:
+            st.subheader(
+                "🔬 Model Explanation"
+            )
 
-                    response = requests.post(
-                        f"{API_URL}/explain",
-                        files=files,
-                        timeout=60,
-                    )
+            st.write(
+                "Grad-CAM highlights image regions "
+                "that contributed to the model's prediction."
+            )
 
-                    if response.status_code != 200:
-
-                        st.error(
-                            f"Grad-CAM generation failed "
-                            f"(HTTP {response.status_code})."
-                        )
-
-                        try:
-                            st.json(
-                                response.json()
-                            )
-                        except Exception:
-                            st.code(
-                                response.text
-                            )
-
-                    else:
-
-                        st.session_state.gradcam_image = (
-                            response.content
-                        )
-
-                except requests.RequestException as exc:
-
-                    st.error(
-                        "Could not connect to "
-                        "the FastAPI backend."
-                    )
-
-                    st.code(
-                        str(exc)
-                    )
-
-
-        if (
-            st.session_state.gradcam_image
-            is not None
-        ):
-
-            st.image(
-                st.session_state.gradcam_image,
-                caption=(
-                    "Grad-CAM attention map"
-                ),
+            explain = st.button(
+                "🧠 Generate Grad-CAM",
                 use_container_width=True,
             )
 
+            if explain:
 
-        st.divider()
+                with st.spinner(
+                    "Generating explanation..."
+                ):
+
+                    try:
+
+                        files = {
+                            "file": (
+                                uploaded_file.name,
+                                uploaded_file.getvalue(),
+                                uploaded_file.type,
+                            )
+                        }
+
+                        response = requests.post(
+                            f"{API_URL}/explain",
+                            files=files,
+                            timeout=60,
+                        )
+
+                        if response.status_code != 200:
+
+                            st.error(
+                                f"Grad-CAM generation failed "
+                                f"(HTTP {response.status_code})."
+                            )
+
+                            try:
+                                st.json(
+                                    response.json()
+                                )
+                            except Exception:
+                                st.code(
+                                    response.text
+                                )
+
+                        else:
+
+                            st.session_state.gradcam_image = (
+                                response.content
+                            )
+
+                    except requests.RequestException as exc:
+
+                        st.error(
+                            "Could not connect to "
+                            "the FastAPI backend."
+                        )
+
+                        st.code(
+                            str(exc)
+                        )
+
+
+            if (
+                st.session_state.gradcam_image
+                is not None
+            ):
+
+                st.image(
+                    st.session_state.gradcam_image,
+                    caption=(
+                        "Grad-CAM attention map"
+                    ),
+                    use_container_width=True,
+                )
+
+
+            st.divider()
 
         st.subheader(
             "Disease Information"
@@ -511,11 +590,26 @@ if uploaded_file is not None:
         )
 
 
-        st.caption(
-            f"Model: {result['model']} | "
-            f"Calibration temperature: "
-            f"{result['temperature']:.4f}"
-        )
+        if result.get("experimental"):
+            st.warning(
+                "Experimental Grapes screening only. Farm-level field validation, "
+                "robust unknown-image detection, and agronomist review are pending."
+            )
+            if disease.get("review_status"):
+                st.caption(f"Disease information review: {disease['review_status']}")
+            st.caption(f"Model: {result['model']} | Calibration: {result.get('calibration', 'none')}")
+            if result.get("calibrated"):
+                st.caption(
+                    f"Internal validation-set temperature: {result['temperature']:.4f}. "
+                    "Calibration is NOT field-validated."
+                )
+            else:
+                st.caption("Scores are uncalibrated until a matching local calibration artifact is fitted.")
+        else:
+            st.caption(
+                f"Model: {result['model']} | "
+                f"Calibration temperature: {result['temperature']:.4f}"
+            )
 
 else:
 
