@@ -24,6 +24,18 @@ services:
         source: ./models/grapes
         target: /app/models/grapes
         read_only: true
+      - type: bind
+        source: ./models/mango
+        target: /app/models/mango
+        read_only: true
+      - type: bind
+        source: ./models/papaya
+        target: /app/models/papaya
+        read_only: true
+      - type: bind
+        source: ./models/pomegranate
+        target: /app/models/pomegranate
+        read_only: true
     ports:
       - "127.0.0.1:${PLANT_HOST_API_PORT:-8000}:8000"
     healthcheck:
