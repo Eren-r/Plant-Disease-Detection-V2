@@ -1,6 +1,8 @@
 name: Docker V3 Smoke Test
 
 on:
+  push:
+    branches: [feature/v3-all-crops]
   pull_request:
     branches: [main]
     paths:
@@ -33,7 +35,7 @@ jobs:
         run: docker compose build api
 
       - name: Create empty local model mount for CI only
-        run: mkdir -p models/grapes
+        run: mkdir -p models/grapes models/mango models/papaya models/pomegranate
 
       - name: Start FastAPI and Streamlit containers
         run: docker compose up -d --no-build
