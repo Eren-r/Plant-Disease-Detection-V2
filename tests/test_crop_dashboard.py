@@ -32,7 +32,8 @@ def upload(image_bytes, crop):
     )
 
 
-def test_supported_crops():
+def test_supported_crops(monkeypatch):
+    monkeypatch.setattr(api_module, 'activation_present', lambda spec: False)
     r = client.get("/supported-crops")
     assert r.status_code == 200
     assert r.json()["crops"] == ["Potato", "Tomato", "Grapes"]
@@ -119,7 +120,7 @@ def test_missing_grape_checkpoint_returns_503(monkeypatch, sample_image):
 
 
 def test_unknown_crop_rejected(sample_image):
-    response = upload(sample_image, "Mango")
+    response = upload(sample_image, "UnrecognizedCrop")
     assert response.status_code == 422
 
 
