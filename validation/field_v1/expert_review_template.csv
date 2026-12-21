@@ -1,0 +1,1 @@
+image_id,reviewer_code,reviewer_role,review_date,selected_crop,organ,assigned_label,confidence_1_to_5,severity,visible_symptoms,uncertainty_or_differential,field_or_lab_confirmation,reviewed_blind_to_model_output,review_decision,review_notes
