@@ -67,9 +67,19 @@ with st.sidebar:
 try:
     crop_info = requests.get(f"{API_URL}/supported-crops", timeout=5)
     crop_info.raise_for_status()
-    crop_options = tuple(crop_info.json()["crops"])
+    crop_data = crop_info.json()
+    crop_options = tuple(crop_data["crops"])
+    crop_organs = {
+        name: details["organ"]
+        for name, details in crop_data.get("expansion", {}).items()
+    }
 except (requests.RequestException, KeyError, ValueError, TypeError):
     crop_options = ("Potato", "Tomato", "Grapes")
+    crop_organs = {}
+
+crop_organs.setdefault("Potato", "leaf")
+crop_organs.setdefault("Tomato", "leaf")
+crop_organs.setdefault("Grapes", "leaf")
 
 selected_crop = st.selectbox(
     "Select the crop to analyze",
@@ -77,26 +87,25 @@ selected_crop = st.selectbox(
     index=0,
     help="Potato/Tomato use V2. Other activated crops use separate experimental models.",
 )
+
+selected_organ = crop_organs.get(selected_crop, "leaf")
+
 if selected_crop == "Grapes":
     st.warning(
         "Grapes is an experimental four-class model trained on a provisional dataset. "
-        "Select it only for confirmed grape leaves. Optional validation-based "
-        "calibration and similarity advisory are NOT proof of field accuracy or crop identity."
+        "Select it only for confirmed grape leaves. Calibration and similarity advisory "
+        "are not proof of field accuracy or crop identity."
+    )
+elif selected_crop not in ("Potato", "Tomato"):
+    st.warning(
+        f"Experimental {selected_crop} screening. Upload only a confirmed "
+        f"{selected_organ}; crop/organ identity is not automatically verified. "
+        "Independent field validation is pending."
     )
 
-if selected_crop not in ("Potato", "Tomato", "Grapes"):
-    organ = "fruit" if selected_crop == "Pomegranate (fruit)" else "leaf"
-    st.warning(f"Experimental {selected_crop} screening. Upload only a confirmed {organ}; crop/organ identity is not automatically verified. Field validation is pending.")
-
 uploaded_file = st.file_uploader(
-    "Upload a pomegranate fruit image" if selected_crop == "Pomegranate (fruit)" else "Upload a plant leaf image",
-    type=[
-        "jpg",
-        "jpeg",
-        "png",
-        "webp",
-        "bmp",
-    ],
+    f"Upload a {selected_crop} {selected_organ} image",
+    type=["jpg", "jpeg", "png", "webp", "bmp"],
 )
 
 
@@ -439,7 +448,7 @@ if uploaded_file is not None:
                 "the selected model. Highlighted regions are not proof of disease."
             )
             if st.button(f"🧠 Generate {selected_crop} Grad-CAM", use_container_width=True):
-                with st.spinner("Generating grape-model explanation..."):
+                with st.spinner(f"Generating {selected_crop} Grad-CAM explanation..."):
                     try:
                         response = requests.post(
                             f"{API_URL}/explain-crop",
