@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - feature/v3-mango
+      - feature/v3-all-crops
   pull_request:
     branches:
       - main
@@ -13,7 +15,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -22,7 +24,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.11.9"
+          python-version: "3.11"
           cache: "pip"
           cache-dependency-path: requirements-ci.txt
 

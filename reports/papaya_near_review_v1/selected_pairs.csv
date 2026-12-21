@@ -1,0 +1,67 @@
+﻿source_a,source_b,image_a,image_b,label_a,label_b,dhash_distance,phash_distance,rgb_mae,candidate_rows
+Curl/image_529,Mosaic/image_271,Curl/image_529_aug_1.jpg,Mosaic/image_271_aug_5.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.0,2
+Curl/image_704,Mosaic/image_118,Curl/image_704_aug_4.jpg,Mosaic/image_118_aug_5.jpg,Papaya_Curl,Papaya_Mosaic,0,0,9e-05,5
+Healthy/image_90,Ringspot/image_102,Healthy/image_90_aug_2.jpg,Ringspot/image_102_aug_2.jpg,Papaya_healthy,Papaya_Ringspot,0,0,0.00011,9
+Curl/image_277,Mite disease/image_461,Curl/image_277_aug_4.jpg,Mite disease/image_461_aug_2.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00015,8
+Curl/image_277,Mite disease/image_478,Curl/image_277_aug_4.jpg,Mite disease/image_478_aug_1.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00015,8
+Curl/image_513,Mite disease/image_521,Curl/image_513_aug_2.jpg,Mite disease/image_521_aug_2.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00016,4
+Curl/image_89,Mosaic/image_118,Curl/image_89_aug_2.jpg,Mosaic/image_118_aug_4.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00016,5
+Curl/image_140,Mite disease/image_245,Curl/image_140_aug_2.jpg,Mite disease/image_245_aug_4.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00017,2
+Healthy/image_418,Ringspot/image_218,Healthy/image_418_aug_4.jpg,Ringspot/image_218_aug_4.jpg,Papaya_healthy,Papaya_Ringspot,0,0,0.00023,3
+Curl/image_513,Mite disease/image_245,Curl/image_513_aug_2.jpg,Mite disease/image_245_aug_5.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00035,2
+Curl/image_140,Mite disease/image_521,Curl/image_140_aug_2.jpg,Mite disease/image_521_aug_2.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00039,3
+Curl/image_362,Mite disease/image_461,Curl/image_362_aug_5.jpg,Mite disease/image_461_aug_2.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00043,12
+Curl/image_362,Mite disease/image_478,Curl/image_362_aug_5.jpg,Mite disease/image_478_aug_1.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00043,4
+Healthy/image_90,Ringspot/image_218,Healthy/image_90_aug_2.jpg,Ringspot/image_218_aug_4.jpg,Papaya_healthy,Papaya_Ringspot,0,0,0.00044,4
+Healthy/image_418,Ringspot/image_102,Healthy/image_418_aug_3.jpg,Ringspot/image_102_aug_3.jpg,Papaya_healthy,Papaya_Ringspot,1,0,0.00046,6
+BacterialSpot/image_32,Curl/image_689,BacterialSpot/image_32_aug_1.jpg,Curl/image_689_aug_4.jpg,Papaya_Bacterial_Spot,Papaya_Curl,1,0,0.00049,3
+Anthracnose/image_171,Mite disease/image_355,Anthracnose/image_171_aug_4.jpg,Mite disease/image_355_aug_1.jpg,Papaya_Anthracnose,Papaya_Mite_Disease,0,0,0.00052,3
+Curl/image_71,Mite disease/image_62,Curl/image_71_aug_1.jpg,Mite disease/image_62_aug_3.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00064,4
+Mite disease/image_86,Mosaic/image_427,Mite disease/image_86_aug_3.jpg,Mosaic/image_427_aug_5.jpg,Papaya_Mite_Disease,Papaya_Mosaic,0,0,0.00068,5
+Mite disease/image_406,Mosaic/image_442,Mite disease/image_406_aug_5.jpg,Mosaic/image_442_aug_5.jpg,Papaya_Mite_Disease,Papaya_Mosaic,1,0,0.00068,3
+Curl/image_704,Mosaic/image_271,Curl/image_704_aug_2.jpg,Mosaic/image_271_aug_5.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00081,8
+Curl/image_89,Mosaic/image_271,Curl/image_89_aug_2.jpg,Mosaic/image_271_aug_5.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00081,7
+Mosaic/image_355,Ringspot/image_403,Mosaic/image_355_aug_2.jpg,Ringspot/image_403_aug_2.jpg,Papaya_Mosaic,Papaya_Ringspot,0,0,0.00085,7
+Curl/image_105,Mosaic/image_118,Curl/image_105_aug_3.jpg,Mosaic/image_118_aug_5.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00087,3
+Curl/image_529,Mosaic/image_118,Curl/image_529_aug_1.jpg,Mosaic/image_118_aug_4.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00093,1
+Mosaic/image_105,Ringspot/image_123,Mosaic/image_105_aug_4.jpg,Ringspot/image_123_aug_1.jpg,Papaya_Mosaic,Papaya_Ringspot,0,0,0.00099,13
+Mosaic/image_153,Ringspot/image_125,Mosaic/image_153_aug_2.jpg,Ringspot/image_125_aug_1.jpg,Papaya_Mosaic,Papaya_Ringspot,0,0,0.00101,4
+Curl/image_105,Mosaic/image_271,Curl/image_105_aug_1.jpg,Mosaic/image_271_aug_1.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00104,4
+Mite disease/image_67,Ringspot/image_487,Mite disease/image_67_aug_5.jpg,Ringspot/image_487_aug_3.jpg,Papaya_Mite_Disease,Papaya_Ringspot,0,0,0.00108,7
+Mite disease/image_467,Mosaic/image_258,Mite disease/image_467_aug_5.jpg,Mosaic/image_258_aug_1.jpg,Papaya_Mite_Disease,Papaya_Mosaic,1,0,0.00125,5
+Healthy/image_586,Ringspot/image_37,Healthy/image_586_aug_4.jpg,Ringspot/image_37_aug_5.jpg,Papaya_healthy,Papaya_Ringspot,0,0,0.002,5
+Mosaic/image_468,Ringspot/image_524,Mosaic/image_468_aug_4.jpg,Ringspot/image_524_aug_4.jpg,Papaya_Mosaic,Papaya_Ringspot,0,0,0.00203,4
+Mite disease/image_430,Mosaic/image_244,Mite disease/image_430_aug_2.jpg,Mosaic/image_244_aug_1.jpg,Papaya_Mite_Disease,Papaya_Mosaic,0,0,0.00206,6
+Anthracnose/image_166,Mite disease/image_279,Anthracnose/image_166_aug_5.jpg,Mite disease/image_279_aug_5.jpg,Papaya_Anthracnose,Papaya_Mite_Disease,1,0,0.00293,6
+Mite disease/image_67,Ringspot/image_402,Mite disease/image_67_aug_1.jpg,Ringspot/image_402_aug_4.jpg,Papaya_Mite_Disease,Papaya_Ringspot,0,2,0.00296,8
+Mite disease/image_467,Mosaic/image_427,Mite disease/image_467_aug_5.jpg,Mosaic/image_427_aug_5.jpg,Papaya_Mite_Disease,Papaya_Mosaic,2,2,0.00392,5
+Mite disease/image_86,Mosaic/image_258,Mite disease/image_86_aug_4.jpg,Mosaic/image_258_aug_1.jpg,Papaya_Mite_Disease,Papaya_Mosaic,1,2,0.00416,5
+Curl/image_462,Mosaic/image_273,Curl/image_462_aug_2.jpg,Mosaic/image_273_aug_2.jpg,Papaya_Curl,Papaya_Mosaic,1,0,0.00454,1
+Curl/image_462,Mosaic/image_332,Curl/image_462_aug_2.jpg,Mosaic/image_332_aug_3.jpg,Papaya_Curl,Papaya_Mosaic,1,0,0.00479,8
+Curl/image_277,Mite disease/image_306,Curl/image_277_aug_5.jpg,Mite disease/image_306_aug_5.jpg,Papaya_Curl,Papaya_Mite_Disease,0,0,0.00575,8
+Curl/image_728,Mosaic/image_483,Curl/image_728_aug_5.jpg,Mosaic/image_483_aug_2.jpg,Papaya_Curl,Papaya_Mosaic,0,0,0.00584,2
+BacterialSpot/image_66,Curl/image_442,BacterialSpot/image_66_aug_3.jpg,Curl/image_442_aug_5.jpg,Papaya_Bacterial_Spot,Papaya_Curl,0,2,0.00595,2
+Curl/image_135,Mite disease/image_78,Curl/image_135_aug_5.jpg,Mite disease/image_78_aug_1.jpg,Papaya_Curl,Papaya_Mite_Disease,0,2,0.00664,6
+Mite disease/image_289,Mosaic/image_427,Mite disease/image_289_aug_3.jpg,Mosaic/image_427_aug_3.jpg,Papaya_Mite_Disease,Papaya_Mosaic,1,2,0.00763,4
+Mosaic/image_105,Ringspot/image_125,Mosaic/image_105_aug_4.jpg,Ringspot/image_125_aug_1.jpg,Papaya_Mosaic,Papaya_Ringspot,1,4,0.00927,5
+Curl/image_277,Mite disease/image_159,Curl/image_277_aug_5.jpg,Mite disease/image_159_aug_4.jpg,Papaya_Curl,Papaya_Mite_Disease,1,2,0.00934,9
+Mosaic/image_153,Ringspot/image_123,Mosaic/image_153_aug_2.jpg,Ringspot/image_123_aug_1.jpg,Papaya_Mosaic,Papaya_Ringspot,1,4,0.00939,4
+Anthracnose/image_128,Mite disease/image_355,Anthracnose/image_128_aug_4.jpg,Mite disease/image_355_aug_3.jpg,Papaya_Anthracnose,Papaya_Mite_Disease,2,0,0.01348,3
+Anthracnose/image_166,Mite disease/image_355,Anthracnose/image_166_aug_2.jpg,Mite disease/image_355_aug_1.jpg,Papaya_Anthracnose,Papaya_Mite_Disease,0,0,0.01384,4
+Curl/image_554,Mosaic/image_483,Curl/image_554_aug_2.jpg,Mosaic/image_483_aug_2.jpg,Papaya_Curl,Papaya_Mosaic,3,2,0.02165,3
+Curl/image_17,Mosaic/image_332,Curl/image_17_aug_1.jpg,Mosaic/image_332_aug_2.jpg,Papaya_Curl,Papaya_Mosaic,4,2,0.02262,6
+Healthy/image_478,Mosaic/image_240,Healthy/image_478_aug_5.jpg,Mosaic/image_240_aug_2.jpg,Papaya_healthy,Papaya_Mosaic,1,4,0.02307,6
+Anthracnose/image_171,Mite disease/image_279,Anthracnose/image_171_aug_2.jpg,Mite disease/image_279_aug_5.jpg,Papaya_Anthracnose,Papaya_Mite_Disease,2,2,0.02683,4
+Anthracnose/image_128,Mite disease/image_279,Anthracnose/image_128_aug_2.jpg,Mite disease/image_279_aug_5.jpg,Papaya_Anthracnose,Papaya_Mite_Disease,1,0,0.02708,3
+Healthy/image_478,Mosaic/image_82,Healthy/image_478_aug_2.jpg,Mosaic/image_82_aug_4.jpg,Papaya_healthy,Papaya_Mosaic,1,2,0.02715,3
+Mite disease/image_10,Ringspot/image_246,Mite disease/image_10_aug_3.jpg,Ringspot/image_246_aug_1.jpg,Papaya_Mite_Disease,Papaya_Ringspot,1,0,0.02774,3
+Curl/image_362,Mite disease/image_306,Curl/image_362_aug_5.jpg,Mite disease/image_306_aug_3.jpg,Papaya_Curl,Papaya_Mite_Disease,3,4,0.03328,6
+Mite disease/image_289,Mosaic/image_258,Mite disease/image_289_aug_3.jpg,Mosaic/image_258_aug_4.jpg,Papaya_Mite_Disease,Papaya_Mosaic,3,2,0.03381,1
+BacterialSpot/image_120,Curl/image_224,BacterialSpot/image_120_aug_2.jpg,Curl/image_224_aug_1.jpg,Papaya_Bacterial_Spot,Papaya_Curl,2,0,0.03619,1
+BacterialSpot/image_155,Curl/image_159,BacterialSpot/image_155_aug_3.jpg,Curl/image_159_aug_4.jpg,Papaya_Bacterial_Spot,Papaya_Curl,5,4,0.03958,2
+Curl/image_362,Mite disease/image_159,Curl/image_362_aug_2.jpg,Mite disease/image_159_aug_4.jpg,Papaya_Curl,Papaya_Mite_Disease,1,0,0.03991,3
+Curl/image_17,Mosaic/image_273,Curl/image_17_aug_3.jpg,Mosaic/image_273_aug_2.jpg,Papaya_Curl,Papaya_Mosaic,8,0,0.04045,1
+Mite disease/image_180,Ringspot/image_487,Mite disease/image_180_aug_4.jpg,Ringspot/image_487_aug_3.jpg,Papaya_Mite_Disease,Papaya_Ringspot,1,2,0.04642,3
+Curl/image_728,Mosaic/image_424,Curl/image_728_aug_3.jpg,Mosaic/image_424_aug_3.jpg,Papaya_Curl,Papaya_Mosaic,4,2,0.04658,3
+Mite disease/image_180,Ringspot/image_402,Mite disease/image_180_aug_4.jpg,Ringspot/image_402_aug_4.jpg,Papaya_Mite_Disease,Papaya_Ringspot,0,0,0.04721,3
+Healthy/image_454,Ringspot/image_301,Healthy/image_454_aug_2.jpg,Ringspot/image_301_aug_4.jpg,Papaya_healthy,Papaya_Ringspot,8,2,0.05478,2

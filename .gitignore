@@ -80,3 +80,20 @@ requirements-full.txt
 
 *.bak
 *.swp
+
+# V3 crop data/models stay on external SSD
+v3/datasets/
+v3/artifacts/
+models/grapes/
+*.pth
+
+# Local V3 Mango weights, datasets and evaluation artifacts
+models/mango/
+reports/mango/
+reports/grapes/
+
+# Local experimental crop models and evidence
+models/papaya/
+models/pomegranate/
+reports/papaya/
+reports/pomegranate/
